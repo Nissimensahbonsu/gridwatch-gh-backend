@@ -1,34 +1,14 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
 const pool = require('./db');
-
-require('dotenv').config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-const authRoutes = require('./routes/auth');
-const adminRoutes = require('./routes/admin');
-const reportRoutes = require('./routes/reports');
-const confirmationRoutes = require('./routes/confirmation');
-const bookmarksRoutes = require('./routes/bookmarks');
-const summaryRoutes = require('./routes/summary');
-const tipsRoutes = require('./routes/tips');
-const advisoriesRoutes = require('./routes/advisories');
-
-
-
-app.use('/api/auth', authRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/confirmation', confirmationRoutes);
-app.use('/api/bookmarks', bookmarksRoutes);
-app.use('/api/summary', summaryRoutes);
-app.use('/api/tips', tipsRoutes);
-app.use('/api/advisories', advisoriesRoutes);
-
-const PORT = process.env.PORT || 3000;
 
 const defaultSafetyTips = [
     {
@@ -63,19 +43,70 @@ async function seedDefaultSafetyTips(client) {
     }
 }
 
-pool.connect()
-    .then(async client => {
+async function initializeDatabase() {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
         try {
+            await client.query(
+                "SELECT pg_advisory_xact_lock(hashtext('gridwatch-gh-schema-initialization'))"
+            );
+            const schema = fs.readFileSync(
+                path.join(__dirname, 'database', 'schema.sql'),
+                'utf8'
+            );
+            await client.query(schema);
             await seedDefaultSafetyTips(client);
-            console.log('Connected to PostgreSQL successfully!');
+            await client.query('COMMIT');
+            console.log('Database schema is ready.');
             console.log('Default safety tips are available.');
-        } finally {
-            client.release();
+        } catch (error) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('Database rollback error:', rollbackError.message);
+            }
+            throw error;
         }
-    })
-    .catch(error => {
-        console.error('Database initialization error:', error.message);
-    });
+    } finally {
+        client.release();
+    }
+}
+
+const databaseReady = initializeDatabase();
+databaseReady.catch(error => {
+    console.error('Database initialization error:', error.message);
+});
+
+app.get('/api/health', async (req, res) => {
+    try {
+        await databaseReady;
+        await pool.query('SELECT 1');
+        res.status(200).json({ status: 'ok', database: 'connected' });
+    } catch (error) {
+        res.status(503).json({ status: 'error', database: 'unavailable' });
+    }
+});
+
+app.use('/api', (req, res, next) => {
+    databaseReady
+        .then(() => next())
+        .catch(() => {
+            res.status(503).json({ message: 'Database initialization failed' });
+        });
+});
+
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/reports', require('./routes/reports'));
+app.use('/api/confirmation', require('./routes/confirmation'));
+app.use('/api/bookmarks', require('./routes/bookmarks'));
+app.use('/api/summary', require('./routes/summary'));
+app.use('/api/tips', require('./routes/tips'));
+app.use('/api/advisories', require('./routes/advisories'));
+
+const PORT = process.env.PORT || 3000;
 
 app.get('/', (req, res) => {
     res.send('Welcome to GridWatch Gh API!');

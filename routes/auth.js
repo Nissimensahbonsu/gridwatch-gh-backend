@@ -119,6 +119,58 @@ router.post('/login', async (req, res) => {
     }
 });
 
+router.patch('/password', authenticateToken, async (req, res) => {
+    try {
+        const { current_password, new_password } = req.body;
+
+        if (
+            typeof current_password !== 'string' ||
+            typeof new_password !== 'string' ||
+            new_password.length < 8 ||
+            Buffer.byteLength(new_password, 'utf8') > 72
+        ) {
+            return res.status(400).json({
+                message: 'Provide your current password and a new password between 8 and 72 bytes'
+            });
+        }
+
+        if (current_password === new_password) {
+            return res.status(400).json({
+                message: 'Your new password must be different from your current password'
+            });
+        }
+
+        const userResult = await pool.query(
+            'SELECT password_hash FROM users WHERE user_id = $1',
+            [req.user.user_id]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({ message: 'User account not found' });
+        }
+
+        const passwordMatches = await bcrypt.compare(
+            current_password,
+            userResult.rows[0].password_hash
+        );
+
+        if (!passwordMatches) {
+            return res.status(401).json({ message: 'Current password is incorrect' });
+        }
+
+        const passwordHash = await bcrypt.hash(new_password, 10);
+        await pool.query(
+            'UPDATE users SET password_hash = $1 WHERE user_id = $2',
+            [passwordHash, req.user.user_id]
+        );
+
+        res.status(200).json({ message: 'Password changed successfully' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Failed to change password' });
+    }
+});
+
 router.get('/profile', authenticateToken, async (req, res) => {
     try {
         const result = await pool.query(

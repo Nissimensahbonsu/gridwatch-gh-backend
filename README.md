@@ -7,11 +7,12 @@ This repository contains the server for GRIDWATCH GH. The Express API handles ac
 ## Live Links & Repositories
 
 - **API base URL (Render):** [https://gridwatch-gh-backend-r968.onrender.com/api](https://gridwatch-gh-backend-r968.onrender.com/api)
+- **API health check:** [https://gridwatch-gh-backend-r968.onrender.com/api/health](https://gridwatch-gh-backend-r968.onrender.com/api/health)
 - **Server root:** [https://gridwatch-gh-backend-r968.onrender.com/](https://gridwatch-gh-backend-r968.onrender.com/)
 - **Frontend app (GitHub Pages):** [https://nissimensahbonsu.github.io/gridwatch-gh-frontend/](https://nissimensahbonsu.github.io/gridwatch-gh-frontend/)
 - **Backend code (GitHub):** [https://github.com/Nissimensahbonsu/gridwatch-gh-backend](https://github.com/Nissimensahbonsu/gridwatch-gh-backend)
 
-The server root returns a welcome message. A separate `/api/health` endpoint is not currently implemented.
+The server root returns a welcome message. The health endpoint checks that database initialization has completed and that PostgreSQL is responding.
 
 ## Test Login Details
 
@@ -25,8 +26,9 @@ The server root returns a welcome message. A separate `/api/health` endpoint is 
 - ✅ Register and log in; passwords are hashed with bcrypt.
 - ✅ Authenticate protected routes with JWTs.
 - ✅ Retrieve and update profile details.
+- ✅ Change a password while signed in after confirming the current password.
+- ✅ Administrators can set a temporary password for a user who cannot sign in; the user should change it after signing in.
 - ✅ The frontend clears the stored token on logout; there is no separate API logout route.
-- ❌ Password reset and password change routes are not implemented.
 
 ### Outage Reports
 
@@ -34,7 +36,7 @@ The server root returns a welcome message. A separate `/api/health` endpoint is 
 - ✅ Search and filter reports by location, description and status; results are ordered by report date.
 - ✅ Confirm another user's report and prevent duplicate confirmations.
 - ✅ Administrators can view reports and change their status.
-- ❌ Delete outage report routes are not implemented.
+- ✅ Administrators can delete outage reports.
 
 ### Safety Tips and Advisories
 
@@ -42,13 +44,13 @@ The server root returns a welcome message. A separate `/api/health` endpoint is 
 - ✅ Bookmark tips and retrieve a user's saved tips.
 - ✅ Add three default safety tips at API startup when they are not already in the database.
 - ✅ Administrators can publish safety tips and advisories; users can view published advisories.
-- ❌ Editing or deleting advisories is not implemented.
+- ✅ Administrators can edit and delete published advisories.
 
 ### Administration and Database
 
 - ✅ Restrict administrator routes by role and provide dashboard statistics.
-- ❌ Tables are not created automatically. Apply `database/schema.sql` before starting the API.
-- ❌ A dedicated `/api/health` endpoint is not implemented.
+- ✅ Create missing database tables automatically at startup and add default safety tips.
+- ✅ Check API and database readiness at `/api/health`.
 
 ## How to Run on Your Computer
 
@@ -78,23 +80,15 @@ DATABASE_SSL=false
 
 Use `DATABASE_SSL=false` only for local PostgreSQL without TLS. Hosted PostgreSQL connections use certificate-verified TLS by default. If your provider requires a private CA, configure `DATABASE_SSL_CA`. Keep `.env` private and never commit it.
 
-### 3. Create the tables
-
-Apply `database/schema.sql` to your database, for example with `psql`:
-
-```powershell
-psql "$env:DATABASE_URL" -f .\database\schema.sql
-```
-
-### 4. Start the server
+### 3. Start the server
 
 ```powershell
 npm start
 ```
 
-The start script runs `index.js`. The API listens on port 3000 by default, or on the port set in `PORT`. On startup, it inserts the default safety tips if they are missing.
+The start script runs `index.js`. On startup, the API creates any missing tables from `database/schema.sql` and inserts the default safety tips if they are missing. The schema uses `IF NOT EXISTS`; it does not migrate or alter tables that already exist. The API listens on port 3000 by default, or on the port set in `PORT`.
 
-### 5. Set up an administrator
+### 4. Set up an administrator
 
 Register the account through the website, then promote it in PostgreSQL by replacing the example email:
 

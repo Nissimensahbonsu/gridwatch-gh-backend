@@ -55,6 +55,45 @@ router.get('/dashboard', authenticateToken, checkAdmin, (req, res) => {
     });
 });
 
+router.patch('/users/password-reset', authenticateToken, checkAdmin, async (req, res) => {
+    try {
+        const { email, temporary_password } = req.body;
+
+        if (
+            typeof email !== 'string' ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            typeof temporary_password !== 'string' ||
+            temporary_password.length < 8 ||
+            Buffer.byteLength(temporary_password, 'utf8') > 72
+        ) {
+            return res.status(400).json({
+                message: 'Provide a valid account email and a temporary password between 8 and 72 bytes'
+            });
+        }
+
+        const userResult = await pool.query(
+            'SELECT user_id FROM users WHERE LOWER(email) = LOWER($1)',
+            [email.trim()]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(404).json({ message: 'User account not found' });
+        }
+
+        const passwordHash = await bcrypt.hash(temporary_password, 10);
+        await pool.query(
+            'UPDATE users SET password_hash = $1 WHERE user_id = $2',
+            [passwordHash, userResult.rows[0].user_id]
+        );
+
+        res.status(200).json({
+            message: 'Temporary password set. Share it with the user privately; they should change it after signing in.'
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Failed to reset user password' });
+    }
+});
 
 // UPDATE OUTAGE REPORT STATUS
 router.patch('/reports/:reportId/status', authenticateToken, checkAdmin, async (req, res) => {
@@ -95,6 +134,30 @@ router.patch('/reports/:reportId/status', authenticateToken, checkAdmin, async (
         res.status(500).json({
             message: 'Failed to update outage status'
         });
+    }
+});
+
+router.delete('/reports/:reportId', authenticateToken, checkAdmin, async (req, res) => {
+    try {
+        const reportId = Number(req.params.reportId);
+
+        if (!Number.isInteger(reportId) || reportId <= 0) {
+            return res.status(400).json({ message: 'Invalid report ID' });
+        }
+
+        const result = await pool.query(
+            'DELETE FROM outage_reports WHERE report_id = $1 RETURNING report_id',
+            [reportId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: 'Outage report not found' });
+        }
+
+        res.status(200).json({ message: 'Outage report deleted successfully' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Failed to delete outage report' });
     }
 });
 

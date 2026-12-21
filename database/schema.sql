@@ -1,5 +1,5 @@
 -- 1. USERS TABLE
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id SERIAL PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE users (
 );
 
 -- 2. OUTAGE REPORTS TABLE
-CREATE TABLE outage_reports (
+CREATE TABLE IF NOT EXISTS outage_reports (
     report_id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(user_id),
     region VARCHAR(100) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE outage_reports (
 );
 
 -- 3. REPORT CONFIRMATIONS TABLE
-CREATE TABLE report_confirmations (
+CREATE TABLE IF NOT EXISTS report_confirmations (
     confirmation_id SERIAL PRIMARY KEY,
     report_id INT REFERENCES outage_reports(report_id)
         ON DELETE CASCADE,
@@ -39,7 +39,7 @@ CREATE TABLE report_confirmations (
 );
 
 -- 4. SAFETY TIPS TABLE
-CREATE TABLE safety_tips (
+CREATE TABLE IF NOT EXISTS safety_tips (
     tip_id SERIAL PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
     content TEXT NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE safety_tips (
 );
 
 -- 5. BOOKMARKS TABLE
-CREATE TABLE bookmarks (
+CREATE TABLE IF NOT EXISTS bookmarks (
     bookmark_id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(user_id)
         ON DELETE CASCADE,
@@ -60,7 +60,7 @@ CREATE TABLE bookmarks (
 );
 
 -- 6. ADVISORIES TABLE
-CREATE TABLE advisories (
+CREATE TABLE IF NOT EXISTS advisories (
     advisory_id SERIAL PRIMARY KEY,
     admin_id INT REFERENCES users(user_id)
         ON DELETE CASCADE,
@@ -72,7 +72,7 @@ CREATE TABLE advisories (
 );
 
 -- 7. ADMIN ACTIVITY LOG TABLE
-CREATE TABLE admin_activity_log (
+CREATE TABLE IF NOT EXISTS admin_activity_log (
     log_id SERIAL PRIMARY KEY,
     admin_id INT REFERENCES users(user_id)
         ON DELETE CASCADE,
@@ -82,7 +82,7 @@ CREATE TABLE admin_activity_log (
 );
 
 -- 8. ADVISORY ACKNOWLEDGEMENTS TABLE
-CREATE TABLE advisory_acknowledgements (
+CREATE TABLE IF NOT EXISTS advisory_acknowledgements (
     acknowledgement_id SERIAL PRIMARY KEY,
     advisory_id INT REFERENCES advisories(advisory_id)
         ON DELETE CASCADE,
@@ -93,7 +93,7 @@ CREATE TABLE advisory_acknowledgements (
 );
 
 -- 9. NOTIFICATIONS TABLE
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
     notification_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(user_id)
         ON DELETE CASCADE,
@@ -103,7 +103,7 @@ CREATE TABLE notifications (
 );
 
 -- 10. FEEDBACK TABLE
-CREATE TABLE feedback (
+CREATE TABLE IF NOT EXISTS feedback (
     feedback_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(user_id)
         ON DELETE CASCADE,
