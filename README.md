@@ -1,53 +1,161 @@
-# GRIDWATCH GH API
+# GRIDWATCH GH
 
-Express and PostgreSQL API for GRIDWATCH GH.
+## 1. Project Overview
 
-## Requirements
+GRIDWATCH GH is a web-based platform that helps people in Ghana report and keep track of electricity outages in their communities.
 
-- Node.js
+This repository contains the API and database setup used by the frontend. The API supports user accounts and profiles, outage reports and confirmations, safety tips and bookmarks, area summaries, advisories, and administrator functions.
+
+### Technologies Used
+
+- **Frontend:** HTML, CSS and JavaScript
+- **Backend:** Node.js and Express.js
+- **Database:** PostgreSQL
+- **Authentication:** JSON Web Tokens (JWT)
+- **Password Security:** bcrypt
+- **Deployment:** GitHub Pages and Render
+
+## 2. Deployment Links
+
+| Component | Deployment Link |
+| --- | --- |
+| Frontend (GitHub Pages) | [Add frontend link] |
+| Backend (Render) | [Add backend link] |
+| Frontend repository | [Add frontend repository link] |
+| Backend repository | [Add backend repository link] |
+
+## 3. Login Details
+
+Users can register their own accounts. Administrator access is restricted to accounts with the `admin` role.
+
+**Test User Account**
+
+- Email: [Add test user email]
+- Password: [Add test user password]
+
+**Administrator Account**
+
+- Email: [Add admin email]
+- Password: [Add admin password]
+
+Replace these placeholders with working test credentials before submission. Do not commit real passwords or environment files.
+
+## 4. Feature Checklist
+
+### User Accounts and Profiles
+
+- [x] Register and log in users with hashed passwords.
+- [x] Authenticate protected routes with JWTs.
+- [x] Retrieve and update profile details.
+- [x] Store the user's region, district and community.
+
+### Outage Reporting and Updates
+
+- [x] Create and retrieve outage reports.
+- [x] Search and filter reports by location, description and status.
+- [x] Accept confirmations from other users and prevent duplicate confirmations.
+
+### Community Features
+
+- [x] Retrieve and filter safety tips.
+- [x] Save and retrieve user bookmarks.
+- [x] Return outage summaries grouped by area.
+- [x] Publish and retrieve electricity advisories.
+
+### Administration
+
+- [x] Restrict administrator routes by role.
+- [x] View dashboard statistics and outage reports.
+- [x] Update outage report statuses.
+- [x] Publish safety tips and advisories.
+
+The frontend and backend flows have been checked with a mock database. A live PostgreSQL and deployment check should be completed before submission.
+
+## 5. Installation Instructions
+
+### Prerequisites
+
+- Node.js and npm
 - PostgreSQL
+- A code editor such as Visual Studio Code
 
-## Local setup
+### Step 1: Get the Backend
 
-1. Create a PostgreSQL database and apply [`database/schema.sql`](./database/schema.sql).
-2. Create a `.env` file in this directory:
+Clone the backend repository:
 
-   ```env
-   DATABASE_URL=postgresql://USERNAME:PASSWORD@HOST:PORT/DATABASE
-   JWT_SECRET=replace-with-a-long-random-secret
-   DATABASE_SSL=false
-   PORT=3000
-   ```
-
-   Set `DATABASE_SSL=false` only for local PostgreSQL without TLS. Hosted
-   PostgreSQL uses certificate-verified TLS by default. If your provider uses
-   a private CA, set `DATABASE_SSL_CA` to the CA PEM (use `\\n` for line breaks
-   when entering it as one environment-variable value).
-
-3. Install dependencies and start the API:
-
-   ```powershell
-   npm install
-   npm start
-   ```
-
-The API listens on `PORT` (3000 by default). Keep `.env` private and never commit credentials.
-
-The deployed API is available at
-[`https://gridwatch-gh-backend-r968.onrender.com/`](https://gridwatch-gh-backend-r968.onrender.com/).
-
-## Routes
-
-- `/api/auth` — registration, login, and authenticated profile management
-- `/api/reports` — outage report submission, listing, search, and filtering
-- `/api/confirmation` — confirm outage reports
-- `/api/admin` — admin report moderation, safety tips, and statistics
-- `/api/tips`, `/api/advisories`, `/api/summary`, `/api/bookmarks` — public information and user bookmarks
-
-The first administrator must be promoted directly in PostgreSQL after registering:
-
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'the-admin-email@example.com';
+```powershell
+git clone YOUR_BACKEND_REPOSITORY_URL
+cd BACKEND_REPOSITORY_FOLDER
 ```
 
-Log in again after promotion so the new token contains the admin role.
+### Step 2: Install Dependencies
+
+```powershell
+npm install
+```
+
+### Step 3: Configure Environment Variables
+
+Create a `.env` file in the backend directory:
+
+```env
+DATABASE_URL=YOUR_POSTGRESQL_CONNECTION_STRING
+JWT_SECRET=YOUR_LONG_RANDOM_SECRET
+DATABASE_SSL=false
+PORT=3000
+```
+
+Set `DATABASE_SSL=false` only when using a local PostgreSQL database without TLS. Keep `.env` private and never commit it.
+Hosted PostgreSQL connections use certificate-verified TLS by default. If the provider requires a private certificate authority, set `DATABASE_SSL_CA` to its PEM certificate.
+
+### Step 4: Set Up the Database
+
+1. Create a PostgreSQL database.
+2. Open `database/schema.sql` in a PostgreSQL client and execute it.
+3. Confirm that `DATABASE_URL` points to this database.
+
+When the API starts, it adds three default safety tips if they are not already in the database. Those tips are available for users to bookmark.
+
+### Step 5: Start the Backend
+
+```powershell
+npm start
+```
+
+The API listens on port 3000 by default, or on the port specified by `PORT`.
+
+To promote the first administrator, register the account and run this query in PostgreSQL, replacing the email with that account's email:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'admin-email@example.com';
+```
+
+Log in again after promotion so the JWT contains the administrator role.
+
+### Step 6: Connect the Frontend
+
+Set the API URL in the frontend's `js/config.js` to:
+
+```javascript
+window.GRIDWATCH_API_URL = 'http://localhost:3000/api';
+```
+
+Then serve the frontend folder with Live Server or another static web server.
+
+## 6. AI Accountability & Attribution Log
+
+AI tools were used occasionally during development, mainly to explain concepts and help troubleshoot coding issues. They were not used to build the entire application.
+
+| AI Tool | Purpose | My Contribution |
+| --- | --- | --- |
+| ChatGPT | Explain some Node.js, Express and PostgreSQL concepts. | I reviewed the explanations and applied what I understood to my code. |
+| ChatGPT | Help identify and troubleshoot backend errors. | I checked suggested corrections and tested the routes. |
+| ChatGPT | Clarify frontend and backend communication. | I implemented and connected the frontend pages with the backend functionality. |
+
+### Personal Reflection
+
+During development, I had difficulties connecting the frontend to the backend, especially when working with authenticated routes. I learned that creating a backend route does not automatically make a feature appear on the website. The frontend must send the right request and use the response to update the page. Working through this helped me understand how the parts of a web application connect.
+
+## 7. Conclusion
+
+The GRIDWATCH GH API connects the website to PostgreSQL and provides the routes used to report outages, share community updates and manage the application. Developing the backend helped me improve my understanding of Node.js, Express, databases and authentication.
