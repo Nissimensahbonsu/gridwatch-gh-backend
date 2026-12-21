@@ -113,5 +113,6 @@ AI was used occasionally for explanations and troubleshooting, not to build the 
 | ChatGPT | Explaining Node.js, Express, JWT and database concepts. | I reviewed the explanations and applied the relevant changes to the project. |
 | ChatGPT | Troubleshooting frontend-to-backend requests and route errors. | I checked the API behavior using mock data and reviewed the resulting changes. |
 | ChatGPT | Improving project documentation. | I checked that the README describes the routes and setup that are actually in the code. |
+| GitHub Copilot | Debugging backend API routes and frontend-to-backend request issues. | I reviewed the suggestions and checked behavior with mock API and database data. |
 
 **Personal Reflection:** One challenge was getting authenticated frontend requests to work with the API. I learned that the frontend, route handlers and database queries all need to agree on the request fields and response format. I also learned to check stored report data using the correct table name, `outage_reports`, and to keep administrator access separate from regular user registration.
