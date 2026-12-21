@@ -19,10 +19,10 @@ This repository contains the API and database setup used by the frontend. The AP
 
 | Component | Deployment Link |
 | --- | --- |
-| Frontend (GitHub Pages) | [Add frontend link] |
-| Backend (Render) | [Add backend link] |
-| Frontend repository | [Add frontend repository link] |
-| Backend repository | [Add backend repository link] |
+| Frontend app (GitHub Pages) | [Open app](https://nissimensahbonsu.github.io/gridwatch-gh-frontend/) |
+| Backend API (Render) | [Open API](https://gridwatch-gh-backend-r968.onrender.com/) |
+| Frontend repository | [View repository](https://github.com/Nissimensahbonsu/gridwatch-gh-frontend) |
+| Backend repository | [View repository](https://github.com/Nissimensahbonsu/gridwatch-gh-backend) |
 
 ## 3. Login Details
 
