@@ -1,0 +1,37 @@
+
+const jwt = require('jsonwebtoken');
+
+// Check whether a user is logged in
+const authenticateToken = (req, res, next) => {
+    const token = req.headers.authorization?.split(' ')[1];
+
+    if (!token) {
+        return res.status(401).json({
+            message: 'Please log in first'
+        });
+    }
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+        if (err) {
+            return res.status(403).json({
+                message: 'Invalid token'
+            });
+        }
+
+        req.user = user;
+        next();
+    });
+};
+
+// Check whether the user is an admin
+const checkAdmin = (req, res, next) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({
+            message: 'Admins only'
+        });
+    }
+
+    next();
+};
+
+module.exports = { authenticateToken, checkAdmin };
