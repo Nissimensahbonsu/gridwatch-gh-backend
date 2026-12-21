@@ -24,15 +24,12 @@ Express and PostgreSQL API for GRIDWATCH GH.
    a private CA, set `DATABASE_SSL_CA` to the CA PEM (use `\\n` for line breaks
    when entering it as one environment-variable value).
 
-3. Install dependencies, run the tests, and start the API:
+3. Install dependencies and start the API:
 
    ```powershell
    npm install
-   npm test
    npm start
    ```
-
-The route tests mock database calls and do not change the configured database.
 
 The API listens on `PORT` (3000 by default). Keep `.env` private and never commit credentials.
 
