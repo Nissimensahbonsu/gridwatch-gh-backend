@@ -20,7 +20,7 @@ router.post('/:reportId', authenticateToken, async (req, res) => {
 
         // Check whether the report exists
         const reportResult = await pool.query(
-            `SELECT report_id
+            `SELECT report_id, user_id
              FROM outage_reports
              WHERE report_id = $1`,
             [reportId]
@@ -29,6 +29,12 @@ router.post('/:reportId', authenticateToken, async (req, res) => {
         if (reportResult.rows.length === 0) {
             return res.status(404).json({
                 message: 'Outage report not found'
+            });
+        }
+
+        if (Number(reportResult.rows[0].user_id) === Number(userId)) {
+            return res.status(403).json({
+                message: 'You cannot confirm your own outage report'
             });
         }
 
