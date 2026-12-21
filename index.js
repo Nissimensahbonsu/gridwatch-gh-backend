@@ -32,11 +32,12 @@ async function seedDefaultSafetyTips(client) {
     for (const tip of defaultSafetyTips) {
         await client.query(
             `INSERT INTO safety_tips (title, content, category)
-             SELECT $1, $2, $3
+             SELECT $1::VARCHAR(150), $2::TEXT, $3::VARCHAR(100)
              WHERE NOT EXISTS (
                  SELECT 1
                  FROM safety_tips
-                 WHERE title = $1 AND category = $3
+                 WHERE title = $1::VARCHAR(150)
+                   AND category = $3::VARCHAR(100)
              )`,
             [tip.title, tip.content, tip.category]
         );
