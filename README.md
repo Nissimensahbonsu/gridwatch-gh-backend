@@ -15,17 +15,29 @@ Express and PostgreSQL API for GRIDWATCH GH.
    ```env
    DATABASE_URL=postgresql://USERNAME:PASSWORD@HOST:PORT/DATABASE
    JWT_SECRET=replace-with-a-long-random-secret
+   DATABASE_SSL=false
    PORT=3000
    ```
 
-3. Install dependencies and start the API:
+   Set `DATABASE_SSL=false` only for local PostgreSQL without TLS. Hosted
+   PostgreSQL uses certificate-verified TLS by default. If your provider uses
+   a private CA, set `DATABASE_SSL_CA` to the CA PEM (use `\\n` for line breaks
+   when entering it as one environment-variable value).
+
+3. Install dependencies, run the tests, and start the API:
 
    ```powershell
    npm install
+   npm test
    npm start
    ```
 
+The route tests mock database calls and do not change the configured database.
+
 The API listens on `PORT` (3000 by default). Keep `.env` private and never commit credentials.
+
+The deployed API is available at
+[`https://gridwatch-gh-backend-r968.onrender.com/`](https://gridwatch-gh-backend-r968.onrender.com/).
 
 ## Routes
 
