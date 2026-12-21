@@ -40,34 +40,34 @@ Users can register their own accounts. Administrator access is restricted to acc
 
 Replace these placeholders with working test credentials before submission. Do not commit real passwords or environment files.
 
-## 4. Feature Checklist
+## 4. Feature Checklist (with ✅ or ❌ for each requirement)
 
 ### User Accounts and Profiles
 
-- [x] Register and log in users with hashed passwords.
-- [x] Authenticate protected routes with JWTs.
-- [x] Retrieve and update profile details.
-- [x] Store the user's region, district and community.
+- ✅ Register and log in users with hashed passwords.
+- ✅ Authenticate protected routes with JWTs.
+- ✅ Retrieve and update profile details.
+- ✅ Store the user's region, district and community.
 
 ### Outage Reporting and Updates
 
-- [x] Create and retrieve outage reports.
-- [x] Search and filter reports by location, description and status.
-- [x] Accept confirmations from other users and prevent duplicate confirmations.
+- ✅ Create and retrieve outage reports.
+- ✅ Search and filter reports by location, description and status.
+- ✅ Accept confirmations from other users and prevent duplicate confirmations.
 
 ### Community Features
 
-- [x] Retrieve and filter safety tips.
-- [x] Save and retrieve user bookmarks.
-- [x] Return outage summaries grouped by area.
-- [x] Publish and retrieve electricity advisories.
+- ✅ Retrieve and filter safety tips.
+- ✅ Save and retrieve user bookmarks.
+- ✅ Return outage summaries grouped by area.
+- ✅ Publish and retrieve electricity advisories.
 
 ### Administration
 
-- [x] Restrict administrator routes by role.
-- [x] View dashboard statistics and outage reports.
-- [x] Update outage report statuses.
-- [x] Publish safety tips and advisories.
+- ✅ Restrict administrator routes by role.
+- ✅ View dashboard statistics and outage reports.
+- ✅ Update outage report statuses.
+- ✅ Publish safety tips and advisories.
 
 The frontend and backend flows have been checked with a mock database. A live PostgreSQL and deployment check should be completed before submission.
 
